@@ -4,8 +4,7 @@
  *   Keys        play the friend's sound; the band shows the note's letter, big, in its colour (C red, D orange,
  *               E yellow, F green, G teal, A purple, B pink, as the coloured bells and tubes of music classes),
  *               and the friend hops
- *   PRESETS     the next / previous friend (58, each a picture, a sound, a home sky and a favourite beat:
- *               tools/gen_kid_art.py, KID_SOUND)
+ *   PRESETS     the next friend in the current theme; SELECT changes theme, HOME picks a surprise within it
  *   ALGORITHM   how the keys play, a step a turn, each with a picture: 1 FRIEND, 3 FRIENDS (a key plays the major
  *               chord built on it, black keys too), STRUM (an Omnichord: black keys pick a chord, white keys strum it), ACCORDION (a black key plays
  *               its chord, white keys their own notes), GUESS (an ear game: a friend sings a note,
@@ -969,6 +968,16 @@ static void kid_stars_set(uint32_t n)
 #define KID_HAT (KID_HAT_BYTE > KID_HATS_OPEN ? 0u : (uint32_t)KID_HAT_BYTE)
 #define KID_FRIEND_LOCKED(f) ((f) == KID_SECRET_FR && kid_stars() < KID_STAR_FRIEND)
 #define KID_SCENE_LOCKED(sc) ((sc) == KS_AURORA && kid_stars() < KID_STAR_SKY)
+/* Four small friend groups: SELECT chooses a world, PRESETS walks its friends. */
+enum { KTHEME_MAGIC_FOREST, KTHEME_CREATURE_QUEST, KTHEME_CITY_HEROES, KTHEME_PRINCESS_CASTLE, KTHEME_COUNT };
+static const uint8_t KID_THEME_FRIENDS[KTHEME_COUNT][11] = {
+    {4, 74, 67, 15, 27, 68, 62, 66, 64, 84, 56},
+    {21, 8, 17, 30, 18, 28, 70, 59, 58, 46, 0},
+    {14, 61, 63, 45, 93, 91, 51, 97, 37, 0, 0},
+    {20, 16, 94, 96, 65, 19, 39, 36, 24, 1, 0}
+};
+static const uint8_t KID_THEME_LENGTH[KTHEME_COUNT] = {11, 10, 9, 10};
+static uint8_t kid_theme;
 static void kid_cheer_stop(void);
 static uint32_t kid_next_friend(int32_t d)                        /* the friend after (d > 0) or before this one, a secret one left out */
 {
@@ -998,6 +1007,20 @@ static void kid_friend(uint32_t f)
 
 /* the top row's effects: the buffer effects pressed / let go as they change (the ISR reads perf_held: with the IRQs
  * off; two effects on one, SQUEAKY and MAGIC, stay pressed across), the macros set */
+static uint32_t kid_theme_next(int32_t d)
+{
+    uint32_t i, n = KID_THEME_LENGTH[kid_theme], at = 0;
+    for (i = 0; i < n; i++)
+        if (KID_THEME_FRIENDS[kid_theme][i] == kid.fr) { at = i; break; }
+    at = (at + (d > 0 ? 1u : n - 1u)) % n;
+    return KID_THEME_FRIENDS[kid_theme][at];
+}
+static uint32_t kid_theme_surprise(void)
+{
+    uint32_t n = KID_THEME_LENGTH[kid_theme];
+    return KID_THEME_FRIENDS[kid_theme][rng() % n];
+}
+
 static void kid_fx_set(uint32_t want)
 {
     uint32_t k, e = KX_COUNT, on = 0, was = 0;
@@ -1109,6 +1132,8 @@ static void kid_enter(void)
     kid.ready = 1;
     kid.key = -1;
     kid.acc_fr = 0xFF;
+    kid_theme = KTHEME_MAGIC_FOREST;
+    kid.fr = KID_THEME_FRIENDS[kid_theme][0]; /* Unicorn */
     kid.beat = KID_SOUND[kid.fr].beat;
     kid_beat_load();
     kid_friend(kid.fr);
@@ -2700,7 +2725,7 @@ static void kid_input(void)
             kw.note[c][0] = kw.note[c][1] = 0;
             kw_changed();
         } else {
-            kid_friend(kid.fr + 1u + rng() % (KID_N - 1u));
+            kid_friend(kid_theme_surprise());
             kid.party_ms = fm1_ms | 1u;
             kid_cheer(0);
         }
@@ -2768,10 +2793,10 @@ static void kid_input(void)
     } else if (s != 0) {
         any = 1u;
         if (kw.on) {                              /* WRITE: the friend to write with */
-            kid.fr = (uint8_t)kid_next_friend(s);
+            kid.fr = (uint8_t)kid_theme_next(s);
             kw_stamp(kid.fr);
         } else {
-            kid_friend(kid_next_friend(s));
+            kid_friend(kid_theme_next(s));
         }
     }
     if ((s = panel_enc(EN_ALGO)) != 0 && kid.vol_open && !kw.on) {   /* HOME held 1 s: the grown-ups' NAME */
@@ -2793,7 +2818,7 @@ static void kid_input(void)
         kid_hint(KH_KEY);
     } else
 #endif
-    if (s != 0) {
+    if (s != 0 && (held & (1u << panel.btn[B_PLAY]))) {
         any = 1u;
         song.g[G_BPM] = (int16_t)clamp(song.g[G_BPM] + s * 5, 60, 180);
         if (kw.on && kw.bpm != song.g[G_BPM]) {
@@ -2801,6 +2826,10 @@ static void kid_input(void)
             kw_mark_dirty();
         }
         kid_hint(KH_SPEED);
+    } else if (s != 0) {
+        any = 1u;
+        kid_theme = (uint8_t)(((int32_t)kid_theme + (s > 0 ? 1 : (int32_t)KTHEME_COUNT - 1)) % KTHEME_COUNT);
+        kid_friend(KID_THEME_FRIENDS[kid_theme][0]);
     }
     s = panel_enc(EN_K1);                                         /* (read once: a read takes the turn) */
 #if !BOARD_SMK37
