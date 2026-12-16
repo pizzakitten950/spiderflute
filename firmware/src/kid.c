@@ -10,7 +10,7 @@
  *               its chord, white keys their own notes), GUESS (an ear game: a friend sings a note,
  *               the child finds it), FOLLOW (songs to learn: the next key lights, SEQ the next song). Keys held together
  *               show their letters in their colours and the chord's name
- *   SELECT      the beat slower / faster
+ *   SELECT      choose a theme; hold PLAY and turn SELECT to change the beat slower / faster
  *   KNOB 1      big / small: the octave (low notes, a big friend; high notes, a small one); OCT- / OCT+ too
  *   KNOB 2      day / night: the sky, the sun and the moon, and the sound gets darker (fx.c dark_block)
  *   KNOB 3      echo: delay and reverb, and copies of the friend that follow it
@@ -979,15 +979,6 @@ static const uint8_t KID_THEME_FRIENDS[KTHEME_COUNT][11] = {
 static const uint8_t KID_THEME_LENGTH[KTHEME_COUNT] = {11, 10, 9, 10};
 static uint8_t kid_theme;
 static void kid_cheer_stop(void);
-static uint32_t kid_next_friend(int32_t d)                        /* the friend after (d > 0) or before this one, a secret one left out */
-{
-    uint32_t f = kid.fr;
-    do
-        f = (f + (d > 0 ? 1u : KID_N - 1u)) % KID_N;
-    while (KID_FRIEND_LOCKED(f));
-    return f;
-}
-
 static void kid_friend(uint32_t f)
 {
     kid_cheer_stop();                             /* (its note off while its sound is still there) */
