@@ -16,6 +16,12 @@ sure the number comes next, the name starts with the right letter and is one of 
 look-alike), and the date is in order. The workflow then puts the number and the friend on the toy (hold HOME), the
 website, the installer and the browser version, and makes a GitHub release with the FM-1 packages.
 
+## 12 · Ladybug · December 16, 2026
+
+- Four selectable worlds: MAGIC FOREST, CREATURE QUEST, CITY HEROES and PRINCESS CASTLE. SELECT changes worlds, PRESETS
+  walks the friends in that world, and HOME picks a surprise from it. The toy starts in MAGIC FOREST with the Unicorn.
+- Hold PLAY while turning SELECT to change the beat's tempo; turning SELECT on its own now changes worlds.
+
 ## 11 · Kitty · December 16, 2026
 
 - Robot talks! On each key it says the letter, in a voice like an old Speak & Spell, at the note's pitch: C, D, E, F, G,

@@ -354,6 +354,11 @@ else
     echo "== skip web tests (no node)"
 fi
 
+if [ -f build/gen/felucca_tables.h ]; then
+    cc -O2 -ffp-contract=off -w -Ibuild/gen -Ifirmware/src -o "$OUT/theme_check" web/emu/theme_check.c -lm
+    run "Rainbow mode: selectable themes, PRESETS, HOME surprise and PLAY+SELECT tempo" "$OUT/theme_check"
+fi
+
 if ! command -v emcc >/dev/null 2>&1; then
     echo "== skip the browser emulator (no emcc: Emscripten builds web/emu)"
 elif ! command -v node >/dev/null 2>&1 || [ ! -f build/gen/felucca_tables.h ]; then
