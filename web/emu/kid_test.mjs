@@ -42,7 +42,6 @@ const shot = (name) => {
 };
 const WHITE = 0xFFFF;
 const NF = 103;                                                              // the friends (kid_art.h KID_N), the secret one last
-const NFP = NF - 1;                                                          // (the ones PRESETS shows before the 50 stars)
 const KID_Y = (step) => 54 - 3 * step;
 const FXB = [B.FX, B.SCL, B.ENV, B.LFO, B.EDIT, B.GLO];
 
@@ -573,11 +572,13 @@ const tapB = (b) => { ex.web_buttons(1 << b); render(60); ex.web_buttons(0); ren
 
 // the grown-ups' LOOK-ALIKES (u/ReallyLongLake): HOME held 1 s and PRESETS left shows original stand-ins for the friends drawn
 // after TV and film characters (their own picture and name, the same sound), kept over a power-off with the VOLUME untouched;
-// PRESETS right brings the look-alikes back. Every friend stays on PRESETS either way
+// PRESETS right brings the look-alikes back. Rainbow PRESETS stays within the selected theme, so use CITY HEROES here.
 {
-  const f0 = ex.web_kid_friend(), go = (e, f) => { for (let i = 0; i < NF && e.web_kid_friend() !== f; i++) { e.web_enc(EN.PRESETS, 1); for (let k = 0; k < 10; k++) e.web_render(128); } for (let k = 0; k < 600; k++) e.web_render(128); };
+  const f0 = ex.web_kid_friend(), themeFriends = 10; // CITY HEROES: 9 friends, plus the secret friend at 50 stars
+  ex.web_enc(EN.SELECT, 2); render(300);                                      // CITY HEROES; WEB HERO is first
+  const go = (e, f) => { for (let i = 0; i < themeFriends && e.web_kid_friend() !== f; i++) { e.web_enc(EN.PRESETS, 1); for (let k = 0; k < 10; k++) e.web_render(128); } for (let k = 0; k < 600; k++) e.web_render(128); };
   const fb = (e) => new Uint16Array(e.memory.buffer, e.web_screen(), 240 * 240).slice(190 * 240, 236 * 240).join(",");
-  const tour = (e) => { const seen = new Set(); for (let i = 0; i < NFP + 4; i++) { e.web_enc(EN.PRESETS, 1); for (let k = 0; k < 40; k++) e.web_render(128); seen.add(e.web_kid_friend()); } return seen; };
+  const tour = (e) => { const seen = new Set(); for (let i = 0; i < themeFriends + 4; i++) { e.web_enc(EN.PRESETS, 1); for (let k = 0; k < 40; k++) e.web_render(128); seen.add(e.web_kid_friend()); } return seen; };
   go(ex, 14);                                                                  // WEB HERO
   const name = band();
   ex.web_buttons(1 << B.HOME); render(1300);
@@ -587,7 +588,7 @@ const tapB = (b) => { ex.web_buttons(1 << b); render(60); ex.web_buttons(0); ren
   ex.web_buttons(0); render(2600);
   shot("standin");
   check("HOME held, PRESETS left: the band says so, then WEB HERO shows its stand-in's name", word !== name && band() !== name && band() !== word && ex.web_kid_friend() === 14);
-  check(`..every friend is still on PRESETS (${NFP}, the secret one not yet)`, tour(ex).size === NFP);
+  check(`..every CITY HEROES friend is still on PRESETS (${themeFriends})`, tour(ex).size === themeFriends);
   go(ex, 14);
   peak = 0; ex.web_keys(1 << 12); render(300); ex.web_keys(0); render(400);
   check(`..and the stand-in sings (the same sound, peak ${peak.toFixed(3)})`, peak > 0.02);
