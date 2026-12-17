@@ -990,7 +990,13 @@ const tapB = (b) => { ex.web_buttons(1 << b); render(60); ex.web_buttons(0); ren
   tapb(B.PLAY); render(300);
   tapb(B.REC, 2300);
   check("..a new song: empty again, a loop of one bar", notes().length === 0 && ex.web_kid_wlen() === 4);
-  while (ex.web_kid_friend() !== 12) { ex.web_enc(EN.PRESETS, 1); render(150); }   // SCISSORS, a drum friend
+  // Drum friends are in CREATURE QUEST, not the default MAGIC FOREST theme.
+  // Switch theme, then find BEAT BOT (46) within that theme's PRESETS round.
+  ex.web_enc(EN.SELECT, 1); render(300);
+  for (let i = 0; i < 10 && ex.web_kid_friend() !== 46; i++) {
+    ex.web_enc(EN.PRESETS, 1); render(150);
+  }
+  check("theme-aware PRESETS reaches BEAT BOT, a drum friend", ex.web_kid_friend() === 46);
   render(300);
   key(7);                                                                     // its kick (GM 36), as the keys play it
   let drum = -1;
