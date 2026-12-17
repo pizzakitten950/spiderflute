@@ -73,7 +73,7 @@ static const uint16_t KID_VOL_CAP[8] = {362, 512, 724, 1024, 1448, 2048, 2896, 4
 #define KID_HELLO_MS 4000u              /* the hello at power-up, at most this long (any key or knob ends it) */
 
 enum { KS_RAINBOW, KS_STARS, KS_HEARTS, KS_BUBBLES, KS_FLOWERS, KS_CONFETTI, KS_CLOUDS, KS_SNOW, KS_LEAVES, KS_DESERT,
-       KS_STREET, KS_SEA, KS_RAIN, KS_FIREWORKS, KS_AURORA, KS_COUNT };         /* (KS_AURORA is the secret sky: 25 stars) */
+       KS_STREET, KS_SEA, KS_RAIN, KS_FIREWORKS, KS_AURORA, KS_MAGIC_FOREST, KS_COUNT };         /* (KS_AURORA is the secret sky: 25 stars) */
 enum { KB_DANCE, KB_MARCH, KB_SPOOKY, KB_ROCK, KB_DISCO, KB_HIPHOP, KB_TRAIN, KB_SAMBA, KB_REGGAE, KB_LULLABY,
        KB_HOEDOWN, KB_LOFI, KB_ACID, KB_POLKA, KB_BOSSA, KB_FUNK, KB_SKA, KB_TRAP, KB_SALSA, KB_SHUFFLE, KB_BREAK, KB_COUNT };
 
@@ -158,7 +158,7 @@ static const kid_sound_t KID_SOUND[KID_N] = {
     {7, "SOFT FLUTE", 104, KS_HEARTS, KB_DISCO},      /* PINK DUCKY: WHEEL */
     {0, "SAW LEAD", 97, KS_CONFETTI, KB_HIPHOP},     /* COOL DUCKY: ANALOG */
     {9, "KALIMBA", 122, KS_BUBBLES, KB_REGGAE},       /* AXOLOTL: PHYS */
-    {8, "SHIMMER", 108, KS_RAINBOW, KB_DISCO},        /* UNICORN: GRAIN */
+    {8, "SHIMMER", 108, KS_MAGIC_FOREST, KB_DISCO},        /* UNICORN: GRAIN */
     {12, "MARIMBA", 122, KS_FLOWERS, KB_SAMBA},       /* GIRAFFE */
     {5, "WOW BASS", 94, KS_HEARTS, KB_DANCE},        /* GOO: VOICE */
     {0, "PLUCK", 106, KS_CONFETTI, KB_HIPHOP, 0, 0, 0, 0, TW_GOOBERT},   /* GOOBERT: squishy (asked for at home) */
@@ -3145,9 +3145,9 @@ static void kid_frame_setup(uint32_t now)
     int32_t s = KID_SIZES[clamp(kid.oct + 2, 0, 4)], h, jx = 0, sway = kid_sway(now);
     static const uint16_t SKY_T[4] = {RGB(70, 190, 220), RGB(120, 132, 156), RGB(14, 12, 54), RGB(4, 8, 36)};
     static const uint16_t SKY_B[4] = {RGB(18, 86, 170), RGB(188, 198, 214), RGB(86, 44, 112), RGB(22, 56, 78)};
-    uint32_t ns = kid.scene >= KS_SEA ? kid.scene - KS_SEA : 0u;          /* (the sea, the rain, fireworks, the aurora: their own sky) */
-    uint16_t dt = kid.scene >= KS_SEA ? SKY_T[ns] : kid.scene == KS_DESERT ? RGB(255, 156, 110) : kid.scene == KS_SNOW ? RGB(168, 204, 240) : DAY_T;
-    uint16_t db = kid.scene >= KS_SEA ? SKY_B[ns] : kid.scene == KS_DESERT ? RGB(255, 222, 150) : kid.scene == KS_SNOW ? RGB(236, 242, 252) : DAY_B;
+    uint32_t ns = kid.scene >= KS_SEA && kid.scene <= KS_AURORA ? kid.scene - KS_SEA : 0u;
+    uint16_t dt = kid.scene >= KS_SEA && kid.scene <= KS_AURORA ? SKY_T[ns] : kid.scene == KS_MAGIC_FOREST ? RGB(18, 58, 42) : kid.scene == KS_DESERT ? RGB(255, 156, 110) : kid.scene == KS_SNOW ? RGB(168, 204, 240) : DAY_T;
+    uint16_t db = kid.scene >= KS_SEA && kid.scene <= KS_AURORA ? SKY_B[ns] : kid.scene == KS_MAGIC_FOREST ? RGB(76, 132, 72) : kid.scene == KS_DESERT ? RGB(255, 222, 150) : kid.scene == KS_SNOW ? RGB(236, 242, 252) : DAY_B;
     uint16_t top = kid_mix(dt, NIGHT_T, kid.night * 32u), bot = kid_mix(db, NIGHT_B, kid.night * 32u);   /* (the desert:
                                                   * a sunset sky; snow: a pale one) */
     const uint16_t *pal = KID_PAL[kid_art(kid.fr)];
@@ -4005,10 +4005,64 @@ static int32_t kid_street_px(int32_t x, int32_t y)
     }
 }
 
+/* Magic Forest: a compact procedural backdrop, drawn before the friend so the character stays in front. */
+static uint16_t kid_magic_forest_bg_px(int32_t x, int32_t y)
+{
+    int32_t dx = x - 120, top, ray, d;
+    uint32_t pulse = (uint32_t)(KID_SIN[(kf.t / 90u) & 31u] + 127) / 5u;
+    uint16_t c = kf.sky[y];
+    ray = (x + y / 2 + (int32_t)(kf.t / 180u)) % 86;
+    if (ray < 0) ray += 86;
+    if (ray < 5 || ray > 80)
+        c = kid_mix(c, RGB(220, 210, 132), (uint32_t)(ray < 5 ? 5 - ray : ray - 80) * (18u + pulse / 5u));
+    if (y > 82 + KID_SIN[((x / 13) + 3) & 31] * 5 / 127 && y < 166)
+        c = kid_mix(c, RGB(22, 78, 48), 105u);
+    top = 58 + dx * dx / 205;
+    if (y >= top && y < 164 && ((x >= 70 && x <= 79) || (x >= 161 && x <= 170)))
+        c = ((y / 7 + x / 5) & 3) ? RGB(116, 139, 105) : RGB(150, 157, 116);
+    if (y >= top - 5 && y <= top + 3 && dx >= -49 && dx <= 49)
+        c = ((x / 6) & 1) ? RGB(148, 158, 116) : RGB(184, 174, 128);
+    if (y >= 164) {
+        int32_t hill = 169 + KID_SIN[((x + 20) / 12) & 31] * 5 / 127;
+        c = y < hill + 3 ? RGB(48, 112, 58) : kid_mix(RGB(34, 88, 48), RGB(18, 58, 38), (uint32_t)(y - hill) * 5u);
+        if (y > 181 && ((x + y * 3) % 29) < 2) c = RGB(104, 142, 70);
+    }
+    d = x < 24 ? x : x > 215 ? 239 - x : 999;
+    if (d < 9 && y < 174) c = d < 4 ? RGB(20, 54, 38) : RGB(34, 82, 48);
+    if (y < 20 && (x < 66 || x > 174) && ((x / 9 + y / 5) & 1)) c = RGB(24, 70, 42);
+    return c;
+}
+
 static int32_t kid_scene_px(uint32_t scene, int32_t x, int32_t y)   /* the scene's decoration, -1 none */
 {
     uint32_t t = kf.t, h;
     switch (scene) {
+    case KS_MAGIC_FOREST: {
+        int32_t i;
+        for (i = 0; i < 5; i++) {
+            int32_t bx = 24 + i * 43 + KID_SIN[((t / (95u + (uint32_t)i * 13u)) + (uint32_t)i * 7u) & 31u] * (7 + i) / 127;
+            int32_t by = 72 + (i % 3) * 31 + KID_SIN[((t / (120u + (uint32_t)i * 11u)) + (uint32_t)i * 9u) & 31u] * 10 / 127;
+            int32_t dx = x - bx, dy = y - by, rr = 2 + (int32_t)((t / (260u + (uint32_t)i * 17u) + (uint32_t)i) % 2u);
+            if (dx * dx + dy * dy <= rr * rr)
+                return kid_mix(RGB(255, 224, 132), kf.sky[y], 80u + (uint32_t)(KID_SIN[(t / 75u + (uint32_t)i * 5u) & 31u] + 127) / 3u);
+            if (dx * dx + dy * dy <= (rr + 3) * (rr + 3))
+                return kid_mix(kf.sky[y], RGB(190, 224, 142), 42u);
+        }
+        if (kid.key_ms && (int32_t)(t - kid.key_ms) >= 0 && t - kid.key_ms < 1250u) {
+            uint32_t age = t - kid.key_ms;
+            int32_t n, bx, by, dx, dy;
+            for (n = 0; n < 3; n++) {
+                int32_t rise = (int32_t)(age / 42u) + n * 8;
+                bx = 137 + n * 9 + KID_SIN[((age / 55u + (uint32_t)n * 9u) & 31u)] * 5 / 127;
+                by = 132 - rise;
+                dx = x - bx; dy = y - by;
+                if (age < 1050u - (uint32_t)n * 110u && ((dx == 0 && dy >= -3 && dy <= 3) ||
+                    (dy == 0 && dx >= -2 && dx <= 2) || (dx == dy && dx >= -2 && dx <= 2)))
+                    return n == 1 ? RGB(196, 164, 224) : RGB(255, 224, 132);
+            }
+        }
+        break;
+    }
     case KS_RAINBOW: {
         int32_t dx = x - 120, dy = y - 236, d = dx * dx + dy * dy, i;
         if (d >= 208 * 208 || d < 136 * 136)
@@ -4478,6 +4532,7 @@ static int32_t kid_notes_px(int32_t x, int32_t y)
 static uint16_t kid_pic_px(int32_t x, int32_t y)
 {
     int32_t c;
+    uint16_t base = kid.scene == KS_MAGIC_FOREST ? kid_magic_forest_bg_px(x, y) : kf.sky[y];
     if (kf.nt_n && (c = kid_notes_px(x, y)) >= 0)
         return (uint16_t)c;
     if (kf.party && (c = kid_confetti(x, y, 9u, 77u)) >= 0)
@@ -4486,7 +4541,7 @@ static uint16_t kid_pic_px(int32_t x, int32_t y)
         return c == 1 ? KID_WHITE : KID_INK;
     if ((c = kid_friends_px(x, y)) >= 0)
         return (uint16_t)c;
-    if (kid.scene >= KS_SEA) {                                    /* (no sun: underwater, in the rain, a night sky) */
+    if ((kid.scene >= KS_SEA && kid.scene <= KS_AURORA) || kid.scene == KS_MAGIC_FOREST) { /* skies without a sun */
     } else if (kid.night >= 3u || kid.scene == KS_RAINBOW || kid.scene == KS_FLOWERS) {   /* the sun or the moon */
         int32_t dx = x - 206, dy = y - 32, d = dx * dx + dy * dy;
         if (kid.night < 5u) {
@@ -4509,7 +4564,7 @@ static uint16_t kid_pic_px(int32_t x, int32_t y)
         return (uint16_t)c;
     if (kid.scene == KS_CONFETTI && (c = kid_confetti(x, y, 30u, 3u)) >= 0)
         return (uint16_t)c;
-    return kf.sky[y];
+    return base;
 }
 
 /* the staff: whether it shows, and a signature of what it shows (a change repaints its panel) */
