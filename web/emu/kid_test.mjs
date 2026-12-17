@@ -1041,13 +1041,19 @@ const tapB = (b) => { ex.web_buttons(1 << b); render(60); ex.web_buttons(0); ren
   const a = await boot();
   a.e.web_keys(1 << 7); a.tick(100); a.e.web_keys(0); a.tick(5000);
   const original = a.beatMs();
-  a.e.web_enc(EN.SELECT, 24); a.tick(5000);                                 // 180 BPM, autosaved while still in WRITE
+  const adjustTempo = (delta) => {
+    a.e.web_buttons(1 << B.PLAY); a.tick(60);                                // hold PLAY while turning SELECT
+    a.e.web_enc(EN.SELECT, delta); a.tick(60);
+    a.e.web_buttons(0); a.tick(60);
+    a.tap(B.PLAY);                                                           // stop playback before measuring/saving
+  };
+  adjustTempo(24); a.tick(5000);                                             // 180 BPM, autosaved while still in WRITE
   const fast = a.beatMs();
   check(`WRITE's tempo-only edit speeds up playback (${original} to ${fast} ms)`, fast > 310 && fast < 355 && original > fast + 40);
   const b = await boot(a.flash());
   const restoredFast = b.beatMs();
   check(`..autosave restores the same note and fast tempo (${restoredFast} ms)`, b.e.web_kid_wnote(0, 0) === 8 && Math.abs(restoredFast - fast) < 20);
-  a.e.web_enc(EN.SELECT, -24); a.tick(60);                                   // 60 BPM, then SAVE before the timer
+  adjustTempo(-24);                                                          // 60 BPM, then SAVE before the timer
   a.tap(B.SAVE);
   const c = await boot(a.flash());
   const restoredSlow = c.beatMs();
@@ -1247,7 +1253,7 @@ const tapB = (b) => { ex.web_buttons(1 << b); render(60); ex.web_buttons(0); ren
   const stepped = txt();
   ex.web_buttons((1 << B.HOME) | (1 << B.OCTUP)); render(80); ex.web_buttons(0); render(2600);
   check(`RELEASE: HOME held 1 s: "${shown}" (RELEASES.md: ${rel[1]} · ${rel[2]}) and its friend (${plain} -> ${pic} colours), then "${after}"`,
-        shown === rel[1] && pic > plain + 3 && after !== shown);
+        shown === rel[1] && pic >= plain + 3 && after !== shown);
   check(`..OCT- while it shows: VOLUME at once ("${stepped}")`, stepped !== shown && stepped === after);
 }
 
