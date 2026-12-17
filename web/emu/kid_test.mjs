@@ -1175,7 +1175,7 @@ const tapB = (b) => { ex.web_buttons(1 << b); render(60); ex.web_buttons(0); ren
   check("STARS: before 10, the STAR hat is not on KNOB 4's round (it ends on none)", ex.web_kid_hat() === 0);
   render(2200);
   let seen = tour();
-  check(`..and before 50 the secret friend is not on PRESETS (${seen.size} friends)`, seen.size === NFP && !seen.has(NF - 1));
+  check(`..and before 50 the secret friend is not on PRESETS (${seen.size} friends)`, seen.size === 10 && !seen.has(NF - 1));
   const rec = () => { ex.web_buttons(1 << B.REC); render(60); ex.web_buttons(0); render(250); };
   const skies = () => { const seen = new Set(); for (let i = 0; i < 17; i++) { rec(); seen.add(ex.web_kid_scene()); } return seen; };
   let sk = skies();
@@ -1204,7 +1204,7 @@ const tapB = (b) => { ex.web_buttons(1 << b); render(60); ex.web_buttons(0); ren
   shot("star_friend");
   render(2500);
   seen = tour();
-  check(`..now it is on PRESETS (${seen.size} friends)`, seen.size === NF);
+  check(`..now it is on PRESETS (${seen.size} friends)`, seen.size === 11 && seen.has(NF - 1));
   const nor = new Uint8Array(mem.buffer, ex.web_nor(), ex.web_nor_size()).slice();
   render(1500);                                                               // (a tenth star and the secrets are written at once)
   const nor2 = new Uint8Array(mem.buffer, ex.web_nor(), ex.web_nor_size()).slice();
