@@ -4495,8 +4495,6 @@ static uint16_t kid_hello_px(int32_t x, int32_t y)
 #endif
     if ((c = kid_confetti(x, y, 14u, 5u)) >= 0)
         return (uint16_t)c;
-    if (kid.scene == KS_MAGIC_FOREST)
-        return kid_magic_forest_bg_px(x, y);
     if ((c = kid_friends_px(x, y)) >= 0)
         return (uint16_t)c;
     if (y >= KID_GROUND)
@@ -4534,6 +4532,7 @@ static int32_t kid_notes_px(int32_t x, int32_t y)
 static uint16_t kid_pic_px(int32_t x, int32_t y)
 {
     int32_t c;
+    uint16_t base = kid.scene == KS_MAGIC_FOREST ? kid_magic_forest_bg_px(x, y) : kf.sky[y];
     if (kf.nt_n && (c = kid_notes_px(x, y)) >= 0)
         return (uint16_t)c;
     if (kf.party && (c = kid_confetti(x, y, 9u, 77u)) >= 0)
@@ -4565,7 +4564,7 @@ static uint16_t kid_pic_px(int32_t x, int32_t y)
         return (uint16_t)c;
     if (kid.scene == KS_CONFETTI && (c = kid_confetti(x, y, 30u, 3u)) >= 0)
         return (uint16_t)c;
-    return kf.sky[y];
+    return base;
 }
 
 /* the staff: whether it shows, and a signature of what it shows (a change repaints its panel) */
