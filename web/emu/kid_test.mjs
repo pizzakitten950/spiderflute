@@ -574,9 +574,9 @@ const tapB = (b) => { ex.web_buttons(1 << b); render(60); ex.web_buttons(0); ren
 // after TV and film characters (their own picture and name, the same sound), kept over a power-off with the VOLUME untouched;
 // PRESETS right brings the look-alikes back. Rainbow PRESETS stays within the selected theme, so use CITY HEROES here.
 {
-  const f0 = ex.web_kid_friend(), themeFriends = 10; // CITY HEROES: 9 friends, plus the secret friend at 50 stars
+  const f0 = ex.web_kid_friend(), themeFriends = 9; // CITY HEROES has 9 friends; the secret is not unlocked in this test
   ex.web_enc(EN.SELECT, 2); render(300);                                      // CITY HEROES; WEB HERO is first
-  const go = (e, f) => { for (let i = 0; i < themeFriends && e.web_kid_friend() !== f; i++) { e.web_enc(EN.PRESETS, 1); for (let k = 0; k < 10; k++) e.web_render(128); } for (let k = 0; k < 600; k++) e.web_render(128); };
+  const go = (e, f) => { for (let i = 0; i < NF && e.web_kid_friend() !== f; i++) { e.web_enc(EN.PRESETS, 1); for (let k = 0; k < 10; k++) e.web_render(128); } for (let k = 0; k < 600; k++) e.web_render(128); };
   const fb = (e) => new Uint16Array(e.memory.buffer, e.web_screen(), 240 * 240).slice(190 * 240, 236 * 240).join(",");
   const tour = (e) => { const seen = new Set(); for (let i = 0; i < themeFriends + 4; i++) { e.web_enc(EN.PRESETS, 1); for (let k = 0; k < 40; k++) e.web_render(128); seen.add(e.web_kid_friend()); } return seen; };
   go(ex, 14);                                                                  // WEB HERO
@@ -612,6 +612,7 @@ const tapB = (b) => { ex.web_buttons(1 << b); render(60); ex.web_buttons(0); ren
   check("a friend that is no look-alike is the same either way (DUCKY)", band() === duck);
   go(ex, 14);
   check("HOME held, PRESETS right: WEB HERO is back", band() === name);
+  ex.web_enc(EN.SELECT, -2); render(300);                                  // restore the theme selected before this test
   go(ex, f0);
   render(1500);
 }
