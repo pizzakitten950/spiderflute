@@ -968,7 +968,8 @@ static void kid_stars_set(uint32_t n)
 #define KID_HAT (KID_HAT_BYTE > KID_HATS_OPEN ? 0u : (uint32_t)KID_HAT_BYTE)
 #define KID_FRIEND_LOCKED(f) ((f) == KID_SECRET_FR && kid_stars() < KID_STAR_FRIEND)
 #define KID_SCENE_LOCKED(sc) ((sc) == KS_AURORA && kid_stars() < KID_STAR_SKY)
-/* Four small friend groups: SELECT chooses a world, PRESETS walks its friends. */
+/* Four small friend groups: SELECT chooses a world, PRESETS walks its friends.
+ * At 50 stars, the secret GOLD DUCKY joins the end of every world's round. */
 enum { KTHEME_MAGIC_FOREST, KTHEME_CREATURE_QUEST, KTHEME_CITY_HEROES, KTHEME_PRINCESS_CASTLE, KTHEME_COUNT };
 static const uint8_t KID_THEME_FRIENDS[KTHEME_COUNT][11] = {
     {4, 74, 67, 15, 27, 68, 62, 66, 64, 84, 56},
@@ -978,6 +979,10 @@ static const uint8_t KID_THEME_FRIENDS[KTHEME_COUNT][11] = {
 };
 static const uint8_t KID_THEME_LENGTH[KTHEME_COUNT] = {11, 10, 9, 10};
 static uint8_t kid_theme;
+static uint32_t kid_theme_length(void)
+{
+    return KID_THEME_LENGTH[kid_theme] + (kid_stars() >= KID_STAR_FRIEND ? 1u : 0u);
+}
 static void kid_cheer_stop(void);
 static void kid_friend(uint32_t f)
 {
@@ -1000,16 +1005,18 @@ static void kid_friend(uint32_t f)
  * off; two effects on one, SQUEAKY and MAGIC, stay pressed across), the macros set */
 static uint32_t kid_theme_next(int32_t d)
 {
-    uint32_t i, n = KID_THEME_LENGTH[kid_theme], at = 0;
-    for (i = 0; i < n; i++)
-        if (KID_THEME_FRIENDS[kid_theme][i] == kid.fr) { at = i; break; }
+    uint32_t i, base = KID_THEME_LENGTH[kid_theme], n = kid_theme_length(), at = d > 0 ? n - 1u : 0u;
+    for (i = 0; i < n; i++) {
+        uint32_t f = i < base ? KID_THEME_FRIENDS[kid_theme][i] : KID_SECRET_FR;
+        if (f == kid.fr) { at = i; break; }
+    }
     at = (at + (d > 0 ? 1u : n - 1u)) % n;
-    return KID_THEME_FRIENDS[kid_theme][at];
+    return at < base ? KID_THEME_FRIENDS[kid_theme][at] : KID_SECRET_FR;
 }
 static uint32_t kid_theme_surprise(void)
 {
-    uint32_t n = KID_THEME_LENGTH[kid_theme];
-    return KID_THEME_FRIENDS[kid_theme][rng() % n];
+    uint32_t base = KID_THEME_LENGTH[kid_theme], at = rng() % kid_theme_length();
+    return at < base ? KID_THEME_FRIENDS[kid_theme][at] : KID_SECRET_FR;
 }
 
 static void kid_fx_set(uint32_t want)
