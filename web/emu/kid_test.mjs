@@ -575,7 +575,18 @@ const tapB = (b) => { ex.web_buttons(1 << b); render(60); ex.web_buttons(0); ren
 // PRESETS right brings the look-alikes back. Rainbow PRESETS stays within the selected theme, so use CITY HEROES here.
 {
   const f0 = ex.web_kid_friend(), themeFriends = 9; // CITY HEROES has 9 friends; the secret is not unlocked in this test
-  ex.web_enc(EN.SELECT, 2); render(300);                                      // CITY HEROES; WEB HERO is first
+  const selectCityHeroes = (e) => {
+    for (let i = 0; i < 4 && e.web_kid_friend() !== 14; i++) {
+      e.web_enc(EN.SELECT, 1);
+      for (let k = 0; k < 30; k++) e.web_render(128);
+    }
+    return e.web_kid_friend() === 14; // each theme starts with its first friend; WEB HERO starts CITY HEROES
+  };
+  let themeSteps = 0;
+  while (ex.web_kid_friend() !== 14 && themeSteps < 4) {
+    ex.web_enc(EN.SELECT, 1); render(300); themeSteps++;
+  }
+  check("look-alikes: explicitly select CITY HEROES (WEB HERO)", ex.web_kid_friend() === 14);
   const go = (e, f) => { for (let i = 0; i < NF && e.web_kid_friend() !== f; i++) { e.web_enc(EN.PRESETS, 1); for (let k = 0; k < 10; k++) e.web_render(128); } for (let k = 0; k < 600; k++) e.web_render(128); };
   const fb = (e) => new Uint16Array(e.memory.buffer, e.web_screen(), 240 * 240).slice(190 * 240, 236 * 240).join(",");
   const tour = (e) => { const seen = new Set(); for (let i = 0; i < themeFriends + 4; i++) { e.web_enc(EN.PRESETS, 1); for (let k = 0; k < 40; k++) e.web_render(128); seen.add(e.web_kid_friend()); } return seen; };
@@ -600,10 +611,11 @@ const tapB = (b) => { ex.web_buttons(1 << b); render(60); ex.web_buttons(0); ren
   for (let k = 0; k < 400; k++) e3.web_render(128);
   e3.web_keys(1); for (let k = 0; k < 40; k++) e3.web_render(128); e3.web_keys(0);
   for (let k = 0; k < 600; k++) e3.web_render(128);
+  const restoredCity = selectCityHeroes(e3);
   go(e3, 14);
   for (let k = 0; k < 1000; k++) e3.web_render(128);
   render(2900);
-  check("kept over a power-off (the stand-in's name), and the VOLUME with it (1024)", fb(e3) === band() && e3.web_master_q12() === 1024);
+  check("kept over a power-off (the stand-in's name), and the VOLUME with it (1024)", restoredCity && fb(e3) === band() && e3.web_master_q12() === 1024);
   go(ex, 0);
   const duck = band();
   ex.web_buttons(1 << B.HOME); render(1300);
@@ -612,7 +624,7 @@ const tapB = (b) => { ex.web_buttons(1 << b); render(60); ex.web_buttons(0); ren
   check("a friend that is no look-alike is the same either way (DUCKY)", band() === duck);
   go(ex, 14);
   check("HOME held, PRESETS right: WEB HERO is back", band() === name);
-  ex.web_enc(EN.SELECT, -2); render(300);                                  // restore the theme selected before this test
+  ex.web_enc(EN.SELECT, -themeSteps); render(300);                         // restore the theme selected before this test
   go(ex, f0);
   render(1500);
 }
