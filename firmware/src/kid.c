@@ -2645,7 +2645,7 @@ static void kid_input(void)
                 break;
             }
             do
-                kid.scene = (uint8_t)((kid.scene + 1u) % KS_COUNT);
+                kid.scene = (uint8_t)((kid.scene + 1u) % (KS_AURORA + 1u)); /* REC cycles the public skies; the Unicorn's forest is friend-specific. */
             while (KID_SCENE_LOCKED(kid.scene));
             kid.full = 1;
             kid.party_ms = fm1_ms | 1u;
