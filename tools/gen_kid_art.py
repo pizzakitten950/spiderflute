@@ -2270,6 +2270,154 @@ ICONS = [icon_one, icon_choir, icon_strum, icon_accordion, icon_guess, icon_foll
 
 
 # order = the firmware's (kid.c KID_SOUND)
+
+# ---------------------------------------------------------------- the Magic Forest folk
+# Original, small-silhouette fantasy friends. These ten designs are assigned only to the
+# Magic Forest group in kid.c; the other Rainbow worlds keep their own casts.
+
+def forest_elf():
+    p = Pic()
+    p.poly([(8, 18), (1, 9), (14, 13), (19, 20)], "green")
+    p.poly([(40, 18), (47, 9), (34, 13), (29, 20)], "green")
+    p.ball(24, 22, 12, 12, "tan", "dtan")
+    p.poly([(13, 19), (17, 8), (30, 7), (36, 18), (30, 14), (20, 14)], "dgreen")
+    p.ell(18, 23, 2, 3, "black"); p.ell(29, 23, 2, 3, "black")
+    p.px(17, 22, "white"); p.px(28, 22, "white")
+    p.smile(24, 29, 3)
+    p.poly([(12, 34), (19, 30), (29, 30), (36, 35), (33, 46), (15, 46)], "green")
+    p.poly([(18, 33), (24, 38), (30, 33), (27, 46), (21, 46)], "lime")
+    p.line([(18, 46), (17, 47)], "brown", 3); p.line([(30, 46), (31, 47)], "brown", 3)
+    p.line([(37, 32), (42, 24), (43, 18)], "brown", 2)
+    p.px(43, 17, "yellow")
+    return p.done()
+
+
+def moss_ogre():
+    p = Pic()
+    p.poly([(12, 15), (5, 3), (19, 10), (24, 15)], "lime")
+    p.poly([(36, 15), (43, 3), (29, 10), (24, 15)], "lime")
+    p.ball(24, 27, 19, 18, "dgreen", "dbrown")
+    p.ell(16, 20, 6, 6, "white"); p.ell(32, 20, 6, 6, "white")
+    p.ell(17, 21, 2, 3, "black"); p.ell(31, 21, 2, 3, "black")
+    p.ball(24, 29, 7, 5, "green", "dgreen")
+    p.poly([(14, 34), (18, 30), (20, 36), (22, 31), (25, 37), (28, 31), (31, 36), (34, 32), (34, 40), (14, 40)], "tan")
+    p.rect(19, 38, 21, 41, "white"); p.rect(28, 38, 30, 41, "white")
+    p.ell(9, 12, 4, 3, "lime"); p.ell(38, 12, 4, 3, "lime")
+    return p.done()
+
+
+def moon_fairy():
+    p = Pic()
+    p.ell(12, 22, 9, 13, "lblue"); p.ell(36, 22, 9, 13, "lpurple")
+    p.ell(14, 22, 5, 9, "white"); p.ell(34, 22, 5, 9, "white")
+    p.poly([(18, 31), (14, 42), (24, 38), (34, 42), (30, 31)], "lpurple")
+    p.ball(24, 22, 9, 10, "tan", "dtan")
+    p.ell(16, 17, 7, 5, "purple"); p.ell(24, 14, 8, 5, "purple"); p.ell(32, 18, 5, 5, "purple")
+    p.eye(20, 22, 2); p.eye(28, 22, 2); p.smile(24, 28, 2)
+    p.poly([(18, 31), (30, 31), (34, 45), (14, 45)], "lpurple")
+    p.line([(36, 34), (42, 24), (44, 14)], "brown", 2)
+    p.px(44, 13, "yellow"); p.px(43, 12, "yellow"); p.px(45, 12, "yellow")
+    return p.done()
+
+
+def wood_wisp():
+    p = Pic()
+    p.ell(24, 18, 14, 14, "mint")
+    p.poly([(12, 26), (17, 34), (22, 29), (25, 43), (31, 32), (37, 27), (33, 42), (23, 47), (14, 39)], "dmint")
+    p.ell(18, 18, 3, 5, "black"); p.ell(30, 18, 3, 5, "black")
+    p.px(17, 16, "white"); p.px(29, 16, "white")
+    p.smile(24, 26, 3, "dgreen")
+    p.ell(11, 8, 3, 3, "yellow"); p.ell(37, 9, 2, 2, "white")
+    p.px(24, 4, "white"); p.px(25, 5, "yellow")
+    return p.done()
+
+
+def bloomling():
+    p = Pic()
+    p.poly([(20, 35), (12, 30), (7, 33), (15, 39), (21, 40)], "green")
+    p.poly([(27, 35), (35, 29), (42, 33), (33, 40), (26, 41)], "lime")
+    p.rect(21, 27, 27, 44, "dgreen"); p.rect(23, 29, 25, 42, "green")
+    for x, y, rx, ry in ((24, 10, 6, 7), (14, 15, 7, 6), (34, 15, 7, 6), (17, 5, 6, 5), (31, 5, 6, 5)):
+        p.ell(x, y, rx, ry, "pink")
+    p.ell(24, 13, 8, 8, "yellow")
+    p.eye(21, 13, 2); p.eye(28, 13, 2); p.smile(24, 19, 2, "dbrown")
+    p.ell(18, 25, 4, 3, "green"); p.ell(30, 25, 4, 3, "green")
+    p.px(11, 4, "yellow"); p.px(38, 6, "yellow")
+    return p.done()
+
+
+def mushroom_goblin():
+    p = Pic()
+    p.poly([(8, 18), (1, 15), (8, 27), (15, 24)], "tan")
+    p.poly([(40, 18), (47, 15), (40, 27), (33, 24)], "tan")
+    p.ball(24, 29, 14, 15, "tan", "dtan")
+    p.ell(17, 27, 3, 4, "black"); p.ell(30, 27, 3, 4, "black")
+    p.px(16, 25, "white"); p.px(29, 25, "white")
+    p.smile(24, 36, 4, "dbrown")
+    p.ell(24, 14, 22, 10, "red")
+    p.ell(13, 12, 3, 3, "cream"); p.ell(25, 7, 4, 3, "cream"); p.ell(37, 13, 3, 3, "cream")
+    p.rect(20, 38, 28, 47, "dgreen")
+    p.ell(18, 42, 5, 3, "green"); p.ell(31, 42, 5, 3, "green")
+    return p.done()
+
+
+def bark_troll():
+    p = Pic()
+    p.poly([(12, 18), (5, 4), (19, 12), (23, 20)], "dbrown")
+    p.poly([(36, 18), (43, 4), (29, 12), (25, 20)], "dbrown")
+    p.ball(24, 28, 16, 17, "brown", "dbrown")
+    p.ell(14, 16, 7, 5, "dgreen"); p.ell(23, 11, 8, 5, "green"); p.ell(34, 16, 7, 5, "dgreen")
+    p.ell(18, 25, 3, 4, "yellow"); p.ell(30, 25, 3, 4, "yellow")
+    p.px(18, 25, "black"); p.px(30, 25, "black")
+    p.line([(24, 28), (22, 33), (26, 33)], "tan", 2)
+    p.smile(24, 37, 4, "black")
+    p.line([(16, 39), (13, 46)], "green", 3); p.line([(32, 39), (35, 46)], "green", 3)
+    p.px(8, 30, "lime"); p.px(39, 33, "lime")
+    return p.done()
+
+
+def glowcap():
+    p = Pic()
+    p.rect(19, 25, 29, 44, "cream"); p.rect(21, 27, 27, 43, "white")
+    p.ell(24, 18, 21, 12, "purple")
+    p.ell(12, 17, 3, 3, "lpurple"); p.ell(24, 11, 4, 3, "lpurple"); p.ell(36, 18, 3, 3, "lpurple")
+    p.ell(20, 30, 2, 3, "black"); p.ell(28, 30, 2, 3, "black")
+    p.px(19, 29, "white"); p.px(27, 29, "white"); p.smile(24, 36, 3, "dpurple")
+    p.ell(16, 43, 5, 3, "green"); p.ell(32, 43, 5, 3, "green")
+    p.px(7, 30, "mint"); p.px(41, 28, "mint")
+    return p.done()
+
+
+def firefly_fae():
+    p = Pic()
+    p.ell(12, 18, 8, 11, "yellow"); p.ell(36, 18, 8, 11, "mint")
+    p.ell(14, 18, 4, 7, "cream"); p.ell(34, 18, 4, 7, "white")
+    p.ball(24, 22, 8, 9, "tan", "dtan")
+    p.ell(20, 21, 2, 3, "black"); p.ell(28, 21, 2, 3, "black")
+    p.smile(24, 28, 2)
+    p.ell(24, 36, 7, 8, "yellow"); p.ell(24, 35, 4, 5, "cream")
+    p.line([(20, 14), (17, 7), (13, 5)], "brown", 2)
+    p.line([(28, 14), (31, 7), (35, 5)], "brown", 2)
+    p.ell(13, 5, 2, 2, "yellow"); p.ell(35, 5, 2, 2, "yellow")
+    p.poly([(18, 32), (24, 29), (30, 32), (28, 46), (20, 46)], "green")
+    return p.done()
+
+
+def fern_wolf():
+    p = Pic()
+    p.poly([(8, 22), (3, 3), (19, 14), (22, 23)], "dgreen")
+    p.poly([(40, 22), (45, 3), (29, 14), (26, 23)], "dgreen")
+    for x, y in ((8, 26), (12, 35), (19, 40), (30, 40), (37, 34), (40, 25)):
+        p.ell(x, y, 6, 5, "green")
+    p.ball(24, 27, 15, 14, "grey", "dgrey")
+    p.ell(17, 25, 3, 4, "yellow"); p.ell(31, 25, 3, 4, "yellow")
+    p.px(17, 25, "black"); p.px(31, 25, "black")
+    p.ell(24, 34, 8, 5, "cream"); p.ell(24, 31, 3, 2, "black")
+    p.smile(24, 38, 3, "dbrown")
+    p.poly([(12, 17), (17, 12), (19, 18)], "lime"); p.poly([(29, 18), (34, 12), (36, 18)], "lime")
+    return p.done()
+
+
 FRIENDS = [
     ("DUCKY", ducky("yellow", "dyellow")),
     ("PINK DUCKY", ducky("pink", "dpink", bow)),
@@ -2286,7 +2434,7 @@ FRIENDS = [
     ("SCISSORS", scissors),
     ("GHOST", ghost),
     ("WEB HERO", webhero),
-    ("BUTTERFLY", butterfly),
+    ("MOON FAIRY", moon_fairy),
     ("KITTY", kitty),
     ("FROG", frog),
     ("ROBOT", robot),
@@ -2298,7 +2446,7 @@ FRIENDS = [
     ("BUNNY", bunny),
     ("PANDA", panda),
     ("PENGUIN", penguin),
-    ("OWL", owl),
+    ("WOOD WISP", wood_wisp),
     ("BEE", bee),
     ("LADYBUG", ladybug),
     ("DINO", dino),
@@ -2327,25 +2475,25 @@ FRIENDS = [
     ("BEAR", bear),
     ("SNOWMAN", snowman),
     ("CRAB", crab),
-    ("WOLF", wolf),
+    ("FERN WOLF", fern_wolf),
     ("CAMEL", camel),
     ("SCIENTIST", scientist),
     ("FLYTRAP", flytrap),
     ("SUNFLOWER", sunflower),
     ("SPIDER MOM", spidermom),
-    ("DRAGON DUCK", dragonduck),
+    ("MUSHROOM GOBLIN", mushroom_goblin),
     ("SPIDER GRANDMA", spidergrandma),
-    ("NIGHT LIGHT", nightlight),
+    ("GLOWCAP", glowcap),
     ("GREEN QUEEN", greenqueen),
-    ("KING AXOLOTL", kingaxolotl),
-    ("FAIRY MONSTER", fairymonster),
-    ("MORNING GLORY", morningglory),
+    ("BARK TROLL", bark_troll),
+    ("MOSS OGRE", moss_ogre),
+    ("BLOOMLING", bloomling),
     ("GROUCH", grouch),
     ("TIGER CUB", tigercub),
     ("RACCOON", raccoon),
     ("GOLDENROD", goldenrod),
     ("PIANO PAL", pianopal),
-    ("FLUTE BIRD", flutebird),
+    ("ELF SCOUT", forest_elf),
     ("SAX CAT", saxcat),
     ("COW", cow),
     ("PIG", pig),
@@ -2355,7 +2503,7 @@ FRIENDS = [
     ("STARFISH", starfish),
     ("SNAIL", snail),
     ("CATERPILLAR", caterpillar),
-    ("FIREFLY", firefly),
+    ("FIREFLY FAE", firefly_fae),
     ("TRICERATOPS", triceratops),
     ("STEGOSAURUS", stegosaurus),
     ("PIZZA", pizza),
