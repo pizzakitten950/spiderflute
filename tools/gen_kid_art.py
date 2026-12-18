@@ -2231,7 +2231,7 @@ STAND_INS = {                    # the look-alike's name: the stand-in's name an
     "SPACE HERO": ("ALIEN", alien),
     "SPIDER MOM": ("RAINBOW MOM", rainbowmom),
     "SPIDER GRANDMA": ("GREEN GRANNY", greengranny),
-    "FAIRY MONSTER": ("PIXIE", pixie),
+    "MOON FAIRY": ("PIXIE", pixie),
     "GROUCH": ("ALLEY CAT", alleycat),
     "TIGER CUB": ("LION CUB", lioncub),
     "RACCOON": ("SQUIRREL", squirrel),
