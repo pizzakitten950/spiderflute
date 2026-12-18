@@ -281,7 +281,7 @@ jobs:
       pages: write
       id-token: write
       actions: read
-    if: always() && needs.browser.result == 'success'
+    if: github.ref == 'refs/heads/main' && always() && needs.browser.result == 'success'
     runs-on: ubuntu-24.04
     environment:
       name: github-pages

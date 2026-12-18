@@ -4005,34 +4005,122 @@ static int32_t kid_street_px(int32_t x, int32_t y)
     }
 }
 
-/* Magic Forest: a compact procedural backdrop, drawn before the friend so the character stays in front. */
+/* Magic Forest: a layered woodland, drawn before the friend. The open centre keeps the
+ * Unicorn legible; the trunks, canopy and ferny floor make the place read as a forest at 240 px. */
 static uint16_t kid_magic_forest_bg_px(int32_t x, int32_t y)
 {
-    int32_t dx = x - 120, top, ray, d;
-    uint32_t pulse = (uint32_t)(KID_SIN[(kf.t / 90u) & 31u] + 127) / 5u;
-    uint16_t c = kf.sky[y];
-    ray = (x + y / 2 + (int32_t)(kf.t / 180u)) % 86;
-    if (ray < 0) ray += 86;
-    if (ray < 5 || ray > 80)
-        c = kid_mix(c, RGB(220, 210, 132), (uint32_t)(ray < 5 ? 5 - ray : ray - 80) * (18u + pulse / 5u));
-    if (y > 82 + KID_SIN[((x / 13) + 3) & 31] * 5 / 127 && y < 166)
-        c = kid_mix(c, RGB(22, 78, 48), 105u);
-    top = 58 + dx * dx / 205;
-    if (y >= top && y < 164 && ((x >= 70 && x <= 79) || (x >= 161 && x <= 170)))
-        c = ((y / 7 + x / 5) & 3) ? RGB(116, 139, 105) : RGB(150, 157, 116);
-    if (y >= top - 5 && y <= top + 3 && dx >= -49 && dx <= 49)
-        c = ((x / 6) & 1) ? RGB(148, 158, 116) : RGB(184, 174, 128);
-    if (y >= 164) {
-        int32_t hill = 169 + KID_SIN[((x + 20) / 12) & 31] * 5 / 127;
-        c = y < hill + 3 ? RGB(48, 112, 58) : kid_mix(RGB(34, 88, 48), RGB(18, 58, 38), (uint32_t)(y - hill) * 5u);
-        if (y > 181 && ((x + y * 3) % 29) < 2) c = RGB(104, 142, 70);
+    int32_t i, dx, dy, cx, cy, rx, ry, top, ray, trunk, edge;
+    uint32_t pulse = (uint32_t)(KID_SIN[(kf.t / 115u) & 31u] + 127) / 2u;
+    uint16_t c = kid_mix(kf.sky[y], RGB(24, 54, 38), 74u);
+
+    /* A hazy, sunlit opening between the trees, with soft shafts from the canopy. */
+    if (y < 151) {
+        int32_t opening = 48 + (x - 120) * (x - 120) / 190;
+        if (y > opening)
+            c = kid_mix(c, RGB(116, 154, 94), 34u);
+        ray = (x + y / 3 + (int32_t)(kf.t / 260u)) % 53;
+        if (ray < 0) ray += 53;
+        if ((ray < 3 || ray > 49) && x > 54 && x < 187 && y < 145)
+            c = kid_mix(c, RGB(226, 218, 154), 17u + pulse / 18u);
     }
-    d = x < 24 ? x : x > 215 ? 239 - x : 999;
-    if (d < 9 && y < 174) c = d < 4 ? RGB(20, 54, 38) : RGB(34, 82, 48);
-    if (y < 20 && (x < 66 || x > 174) && ((x / 9 + y / 5) & 1)) c = RGB(24, 70, 42);
+
+    /* Far woodland: overlapping crowns at different heights, then their slim trunks. */
+    for (i = 0; i < 8; i++) {
+        cx = -8 + i * 36 + (i & 1) * 13;
+        cy = 77 + (i % 3) * 9;
+        dx = x - cx;
+        dy = y - cy;
+        rx = 25 + (i % 3) * 5;
+        ry = 19 + (i % 2) * 5;
+        if (dx * dx * ry * ry + dy * dy * rx * rx < rx * rx * ry * ry && y < 119)
+            c = kid_mix(c, (i & 1) ? RGB(35, 91, 55) : RGB(43, 105, 61), 205u);
+        if (x >= cx - 2 && x <= cx + 2 && y > cy + 8 && y < 157)
+            c = kid_mix(c, RGB(52, 77, 48), 170u);
+    }
+
+    /* A second, darker row closes the gaps between the distant trees. */
+    top = 112 + KID_SIN[((x / 9) + 5) & 31] * 5 / 127;
+    if (y >= top && y < 166)
+        c = kid_mix(c, RGB(27, 73, 46), 176u);
+
+    /* Great trees at either edge: irregular bark, shaded sides, and roots. */
+    trunk = 999;
+    if (x < 43) {
+        edge = 13 + KID_SIN[((y / 13) + 2) & 31] * 5 / 127;
+        trunk = x - edge;
+    } else if (x > 196) {
+        edge = 226 + KID_SIN[((y / 15) + 11) & 31] * 5 / 127;
+        trunk = x - edge;
+    }
+    if (trunk != 999 && y > 18 && y < 191) {
+        int32_t width = 10 + y / 38;
+        if (trunk > -width && trunk < width) {
+            uint16_t bark = trunk < -width / 3 ? RGB(25, 62, 42) :
+                            trunk > width / 2 ? RGB(83, 104, 59) : RGB(48, 83, 51);
+            if ((x + y * 2) % 17 < 2) bark = RGB(100, 111, 66);
+            c = bark;
+        }
+    }
+
+    /* Heavy overhead boughs and canopy: scalloped leaf masses, dark undersides. */
+    if (y < 47) {
+        int32_t left = 34 + KID_SIN[((x / 11) + 3) & 31] * 7 / 127;
+        int32_t right = 206 + KID_SIN[((x / 13) + 17) & 31] * 7 / 127;
+        if (x < 104 && y > left - x / 5)
+            c = ((x / 8 + y / 6) & 3) ? RGB(22, 67, 42) : RGB(43, 100, 54);
+        if (x > 137 && y > right - (239 - x) / 5)
+            c = ((x / 7 + y / 5) & 3) ? RGB(21, 63, 40) : RGB(42, 94, 52);
+        if (y > 34 && (x < 75 || x > 165) && ((x + y * 3) % 19 < 2))
+            c = RGB(91, 126, 65);
+    }
+
+    /* A few angled boughs reach inward from the framing trunks. */
+    if (y < 105) {
+        if (x < 100 && y > 30 + x / 2 && y < 39 + x / 2 && x > 20)
+            c = RGB(39, 76, 45);
+        if (x > 140 && y > 32 + (239 - x) / 2 && y < 41 + (239 - x) / 2 && x < 220)
+            c = RGB(39, 76, 45);
+    }
+
+    /* Mossy forest floor, with a gentle rise toward the bright clearing. */
+    if (y >= 151) {
+        int32_t ground = 165 + KID_SIN[((x / 10) + 1) & 31] * 4 / 127;
+        c = y < ground + 4 ? RGB(54, 112, 57) :
+            kid_mix(RGB(31, 78, 44), RGB(17, 49, 34), (uint32_t)(y - ground) * 3u);
+        if (y > ground && ((x * 7 + y * 11) % 31 < 2))
+            c = RGB(93, 132, 66);
+        /* Surface roots curl inward from the big trees. */
+        if ((x < 48 && y > 171 && y < 176 + (x / 7)) ||
+            (x > 191 && y > 171 && y < 176 + ((239 - x) / 7)))
+            c = RGB(86, 105, 58);
+    }
+
+    /* Fern fronds and broad leaves in the foreground corners. */
+    for (i = 0; i < 2; i++) {
+        cx = i ? 222 : 17;
+        cy = 190;
+        dx = x - cx;
+        dy = y - cy;
+        if (y > 163 && y < 222 && ((i == 0 && x < 61) || (i == 1 && x > 179))) {
+            int32_t stem = (i ? -1 : 1) * (y - cy) / 2;
+            if (dx == stem || dx == stem + (i ? -1 : 1) * 2)
+                c = RGB(105, 143, 70);
+            if (((dx + (i ? 1 : -1) * dy / 2) % 9) == 0 && dx * dx + dy * dy < 1500)
+                c = RGB(76, 126, 62);
+        }
+    }
+
+    /* Small mossy stones break up the lower edge without competing with the friend. */
+    for (i = 0; i < 3; i++) {
+        cx = 66 + i * 55;
+        cy = 193 + (i & 1) * 5;
+        dx = x - cx;
+        dy = y - cy;
+        if (dx * dx * 2 + dy * dy * 5 < 95)
+            c = dy < -1 ? RGB(100, 129, 78) : RGB(43, 78, 49);
+    }
     return c;
 }
-
 static int32_t kid_scene_px(uint32_t scene, int32_t x, int32_t y)   /* the scene's decoration, -1 none */
 {
     uint32_t t = kf.t, h;
