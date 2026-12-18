@@ -2348,8 +2348,8 @@ def bloomling():
 
 def mushroom_goblin():
     p = Pic()
-    p.poly([(8, 18), (1, 15), (8, 27), (15, 24)], "tan")
-    p.poly([(40, 18), (47, 15), (40, 27), (33, 24)], "tan")
+    p.poly([(8, 18), (4, 15), (8, 27), (15, 24)], "tan")
+    p.poly([(40, 18), (44, 15), (40, 27), (33, 24)], "tan")
     p.ball(24, 29, 14, 15, "tan", "dtan")
     p.ell(17, 27, 3, 4, "black"); p.ell(30, 27, 3, 4, "black")
     p.px(16, 25, "white"); p.px(29, 25, "white")
