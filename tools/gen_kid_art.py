@@ -2277,8 +2277,8 @@ ICONS = [icon_one, icon_choir, icon_strum, icon_accordion, icon_guess, icon_foll
 
 def forest_elf():
     p = Pic()
-    p.poly([(8, 18), (1, 9), (14, 13), (19, 20)], "green")
-    p.poly([(40, 18), (47, 9), (34, 13), (29, 20)], "green")
+    p.poly([(8, 18), (4, 9), (14, 13), (19, 20)], "green")
+    p.poly([(40, 18), (44, 9), (34, 13), (29, 20)], "green")
     p.ball(24, 22, 12, 12, "tan", "dtan")
     p.poly([(13, 19), (17, 8), (30, 7), (36, 18), (30, 14), (20, 14)], "dgreen")
     p.ell(18, 23, 2, 3, "black"); p.ell(29, 23, 2, 3, "black")
