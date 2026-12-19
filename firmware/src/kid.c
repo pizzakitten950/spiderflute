@@ -4024,6 +4024,24 @@ static uint16_t kid_magic_forest_bg_px(int32_t x, int32_t y)
             c = kid_mix(c, RGB(226, 218, 154), 17u + pulse / 18u);
     }
 
+
+    /* Distant mountain beyond the woodland: a clear, recognizable peak in the sunlit gap. */
+    if (x > 42 && x < 198 && y > 24 && y < 126) {
+        int32_t peak = x < 122 ? 25 + (x - 122) * (x - 122) / 62 :
+                                  25 + (x - 122) * (x - 122) / 72;
+        int32_t shoulder = 68 + (x - 177) * (x - 177) / 34;
+        if (y >= peak && y < 120) {
+            uint16_t stone = x < 122 ? RGB(63, 91, 86) : RGB(48, 79, 79);
+            if (y < peak + 13 && (x < 122 ? x > 99 - (y - peak) * 2 : x < 145 + (y - peak) * 2))
+                stone = RGB(183, 198, 171);
+            c = kid_mix(c, stone, 224u);
+        }
+        if (x > 150 && y >= shoulder && y < 119)
+            c = kid_mix(c, RGB(58, 91, 82), 195u);
+        if (y > peak + 16 && y < peak + 22 && x > 65 && x < 180)
+            c = kid_mix(c, RGB(161, 184, 139), 40u);
+    }
+
     /* Far woodland: overlapping crowns at different heights, then their slim trunks. */
     for (i = 0; i < 8; i++) {
         cx = -8 + i * 36 + (i & 1) * 13;
